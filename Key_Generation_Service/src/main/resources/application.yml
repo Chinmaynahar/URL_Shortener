@@ -1,0 +1,63 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: Key_Generation_Service
+
+  mongodb:
+    uri: mongodb://mongo:27017/urlshortener
+    database: urlshortener
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 1
+
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: kgs-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 10
+
+
+kgs:
+  pool:
+    redis-key: kgs:pool
+    batch-size: 1000
+    warmup-min-size: 200
+  key:
+    length: 6
+    counter-redis-key: kgs:counter
+    start-counter: 1000000000
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+
+logging:
+  level:
+    com.Key_Generation_Service: DEBUG
+    org.springframework.kafka: INFO
+    io.lettuce: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/url-shortener-kgs.log

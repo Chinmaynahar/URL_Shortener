@@ -1,0 +1,48 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: url-shortener-analytics
+
+
+  mongodb:
+    uri: mongodb://mongo:27017/urlshortener
+    database: urlshortener
+
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: analytics-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 5000
+
+
+analytics:
+  recent-clicks-limit: 20
+  retention-days: 90
+  # increase when pods increases
+  consumer-concurrency: 1
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+
+logging:
+  level:
+    com.urlshortener.analytics: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.mongodb: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/url-shortener-analytics.log
